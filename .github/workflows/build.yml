@@ -21,3 +21,11 @@ jobs:
         echo "include ':app'" >> settings.gradle
         mkdir -p app/src/main
         chmod +x gradlew || true
+- name: Build Debug APK
+      run: ./gradlew assembleDebug
+
+    - name: Upload APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: quran-mode-apk
+        path: app/build/outputs/apk/debug/*.apk
