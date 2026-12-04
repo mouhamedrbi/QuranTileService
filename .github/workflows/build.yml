@@ -15,15 +15,26 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Build APK Directly
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Create Minimal Android Project
         run: |
           mkdir -p app/src/main/java/com/example/quranmode
           
-          # إنشاء إعدادات البناء الأساسية
           echo "include ':app'" > settings.gradle
           echo "rootProject.name='QuranModeApp'" >> settings.gradle
 
           cat << 'EOF' > build.gradle
+          buildscript {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+              dependencies {
+                  classpath 'com.android.tools.build:gradle:8.1.1'
+              }
+          }
           allprojects {
               repositories {
                   google()
@@ -33,12 +44,11 @@ jobs:
           EOF
 
           cat << 'EOF' > app/build.gradle
-          plugins {
-              id 'com.android.application' version '8.1.0'
-          }
+          apply plugin: 'com.android.application'
+
           android {
-              namespace 'com.example.quranmode'
               compileSdk 34
+              namespace 'com.example.quranmode'
               defaultConfig {
                   applicationId "com.example.quranmode"
                   minSdk 24
@@ -49,16 +59,11 @@ jobs:
           }
           EOF
 
-          # التأكد من نقل ملفات الجافا إذا كانت موجودة في الجذر
           if [ -f CallReceiver.java ]; then mv CallReceiver.java app/src/main/java/com/example/quranmode/; fi
           if [ -f QuranTileService.java ]; then mv QuranTileService.java app/src/main/java/com/example/quranmode/; fi
 
-          # تحميل وتثبيت أداة البناء Gradle تلقائياً وبدء الترجمة
-          wget https://services.gradle.org/distributions/gradle-8.4-bin.zip
-          unzip -q gradle-8.4-bin.zip
-          export PATH=$PWD/gradle-8.4/bin:$PATH
-          
-          gradle assembleDebug
+      - name: Build with Gradle
+        run: gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
