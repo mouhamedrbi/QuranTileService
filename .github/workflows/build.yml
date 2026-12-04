@@ -15,15 +15,44 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Build with Gradle
+      - name: Create Android Project Structure
         run: |
-          echo "pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }" > settings.gradle
+          mkdir -p app/src/main/java/com/example/quranmode
+          # إنشاء هيكل Gradle أساسي سريع
+          echo "rootProject.name = 'QuranModeApp'" > settings.gradle
           echo "include ':app'" >> settings.gradle
-          mkdir -p app/src/main
-          chmod +x gradlew || true
+          
+          cat << 'EOF' > build.gradle
+          plugins {
+              id 'com.android.application' version '8.2.0' apply false
+          }
+          EOF
 
-      - name: Build Debug APK
-        run: ./gradlew assembleDebug
+          cat << 'EOF' > app/build.gradle
+          plugins {
+              id 'com.android.application'
+          }
+          android {
+              namespace 'com.example.quranmode'
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.example.quranmode"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName "1.0"
+              }
+          }
+          EOF
+
+          # نسخ الملفات التي كتبناها سابقاً إلى مكانها الصحيح إذا وجدت، أو إنشاء نسخة افتراضية
+          if [ -f CallReceiver.java ]; then mv CallReceiver.java app/src/main/java/com/example/quranmode/; fi
+          if [ -f QuranTileService.java ]; then mv QuranTileService.java app/src/main/java/com/example/quranmode/; fi
+
+      - name: Generate Gradle Wrapper and Build
+        run: |
+          gradle wrapper
+          ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
