@@ -15,24 +15,14 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Project and Build with Java/Gradle
+      - name: Create Gradle Wrapper and Build
         run: |
           mkdir -p app/src/main/java/com/example/quranmode
           
-          # إنشاء إعدادات المشروع الصافية
           echo "include ':app'" > settings.gradle
           echo "rootProject.name='QuranModeApp'" >> settings.gradle
 
           cat << 'EOF' > build.gradle
-          buildscript {
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-              dependencies {
-                  classpath 'com.android.tools.build:gradle:8.1.1'
-              }
-          }
           allprojects {
               repositories {
                   google()
@@ -42,11 +32,12 @@ jobs:
           EOF
 
           cat << 'EOF' > app/build.gradle
-          apply plugin: 'com.android.application'
-
+          plugins {
+              id 'com.android.application' version '8.1.1'
+          }
           android {
-              compileSdk 34
               namespace 'com.example.quranmode'
+              compileSdk 34
               defaultConfig {
                   applicationId "com.example.quranmode"
                   minSdk 24
@@ -57,16 +48,13 @@ jobs:
           }
           EOF
 
-          # نقل ملفات الجافا إذا كانت موجودة في جذر المستودع
+          # نقل ملفات الجافا إذا كانت في الجذر
           if [ -f CallReceiver.java ]; then mv CallReceiver.java app/src/main/java/com/example/quranmode/; fi
           if [ -f QuranTileService.java ]; then mv QuranTileService.java app/src/main/java/com/example/quranmode/; fi
 
-          # تحميل وتثبيت أداة Gradle السريعة وبدء البناء
-          wget -q https://services.gradle.org/distributions/gradle-8.4-bin.zip
-          unzip -q gradle-8.4-bin.zip
-          export PATH=$PWD/gradle-8.4/bin:$PATH
-          
-          gradle assembleDebug
+          # توليد غلاف جراجل وبدء البناء مباشرة
+          gradle wrapper --gradle-version 8.4
+          ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
