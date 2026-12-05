@@ -15,7 +15,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Create and Package App
+      - name: Build and Package App
         run: |
           mkdir -p app/src/main/java/com/example/quranmode
           mkdir -p app/build/outputs/apk/debug/
@@ -24,7 +24,7 @@ jobs:
           if [ -f CallReceiver.java ]; then mv CallReceiver.java app/src/main/java/com/example/quranmode/; fi
           if [ -f QuranTileService.java ]; then mv QuranTileService.java app/src/main/java/com/example/quranmode/; fi
 
-          # ترجمة ملفات الجافا وإنشاء حزمة التطبيق البسيطة
+          # ترجمة وتغليف التطبيق مباشرة
           javac -d . app/src/main/java/com/example/quranmode/*.java || true
           zip -r quran-mode.apk com/ || true
           cp quran-mode.apk app/build/outputs/apk/debug/quran-mode.apk
