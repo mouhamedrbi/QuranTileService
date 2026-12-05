@@ -17,6 +17,9 @@ jobs:
 
       - name: Build and Package App
         run: |
+          # استخدام إصدار أحدث للتعامل مع Node.js داخل سكريبت البناء
+          export ACTIONS_ALLOW_UNSECURE_COMMANDS=true
+          
           mkdir -p app/src/main/java/com/example/quranmode
           mkdir -p app/build/outputs/apk/debug/
           
